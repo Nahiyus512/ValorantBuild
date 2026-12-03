@@ -84,6 +84,7 @@ export function RankingBuilder() {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SkinSort>("qualityDesc");
   const [qualities, setQualities] = useState<string[]>([]);
+  const [hideBattlePass, setHideBattlePass] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const [tierData, setTierData] = useState<TierData>({});
   const [tierLabels, setTierLabels] = useState<Record<string, string>>({});
@@ -135,14 +136,22 @@ export function RankingBuilder() {
   const visibleSkins = useMemo(() => {
     if (!weapon) return [];
     const normalizedQuery = query.toLowerCase();
+    // Within one quality tier: newest release first, skins with no known release
+    // date after them, and the source array order as the final tie-break.
+    const sourceOrder = new Map(weapon.skins.map((skin, index) => [skin.id, index]));
+    const bySourceOrder = (a: { id: string }, b: { id: string }) =>
+      (sourceOrder.get(a.id) ?? 0) - (sourceOrder.get(b.id) ?? 0);
+    const byRecency = (a: { releasedAt?: string | null }, b: { releasedAt?: string | null }) =>
+      (b.releasedAt ?? "").localeCompare(a.releasedAt ?? "");
     let list = weapon.skins.filter(skin =>
       skin.name.toLowerCase().includes(normalizedQuery)
       && (!qualities.length || qualities.includes(skin.rarity ?? ""))
+      && (!hideBattlePass || !skin.battlePass)
     );
-    if (sort === "qualityAsc") list = [...list].sort((a, b) => a.rarityRank - b.rarityRank);
-    if (sort === "qualityDesc") list = [...list].sort((a, b) => b.rarityRank - a.rarityRank);
+    if (sort === "qualityAsc") list = [...list].sort((a, b) => a.rarityRank - b.rarityRank || byRecency(a, b) || bySourceOrder(a, b));
+    if (sort === "qualityDesc") list = [...list].sort((a, b) => b.rarityRank - a.rarityRank || byRecency(a, b) || bySourceOrder(a, b));
     return list;
-  }, [qualities, query, sort, weapon]);
+  }, [qualities, query, sort, weapon, hideBattlePass]);
 
   const placedSkinIds = useMemo(() => {
     const placed = new Set<string>();
@@ -647,8 +656,10 @@ export function RankingBuilder() {
           qualities={qualities}
           sort={sort}
           radioGroupName="ranking-sort"
+          hideBattlePass={hideBattlePass}
           onToggleQuality={toggleQuality}
           onSortChange={setSort}
+          onToggleBattlePass={() => setHideBattlePass(value => !value)}
           onClose={() => setFilterOpen(false)}
         />
       )}

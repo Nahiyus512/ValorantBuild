@@ -15,6 +15,12 @@ export type Skin = {
   rarityColor: string;
   rarityIcon: string | null;
   icon: string;
+  /** ISO date the skin went live, when the data source knows it. */
+  releasedAt?: string | null;
+  /** How the skin is obtained: pass / store / capsule / contract / free / bundle-only. */
+  obtain?: string | null;
+  /** True for battle-pass skins, which the filter dialog can hide. */
+  battlePass?: boolean;
   chromas: Chroma[];
 };
 

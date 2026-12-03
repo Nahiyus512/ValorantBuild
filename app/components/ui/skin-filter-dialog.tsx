@@ -5,8 +5,10 @@ type SkinFilterDialogProps = {
   qualities: string[];
   sort: SkinSort;
   radioGroupName: string;
+  hideBattlePass: boolean;
   onToggleQuality: (quality: string) => void;
   onSortChange: (sort: SkinSort) => void;
+  onToggleBattlePass: () => void;
   onClose: () => void;
 };
 
@@ -19,8 +21,10 @@ export function SkinFilterDialog({
   qualities,
   sort,
   radioGroupName,
+  hideBattlePass,
   onToggleQuality,
   onSortChange,
+  onToggleBattlePass,
   onClose,
 }: SkinFilterDialogProps) {
   return (
@@ -70,6 +74,19 @@ export function SkinFilterDialog({
                 <strong>{option.label}</strong>
               </label>
             ))}
+            <h3 className="filter-subhead">屏蔽</h3>
+            <label
+              className="filter-option filter-round"
+              style={{ "--q": "#22ffc5" } as React.CSSProperties}
+            >
+              <input
+                type="checkbox"
+                checked={hideBattlePass}
+                onChange={onToggleBattlePass}
+              />
+              <span className="filter-check" />
+              <strong>屏蔽通行证皮肤</strong>
+            </label>
           </section>
         </div>
         <button className="filter-done" onClick={onClose}>完成</button>

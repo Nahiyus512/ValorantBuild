@@ -6,6 +6,11 @@ const OUTPUT_PATH = "public/loadout-data.json";
 const COSMETIC_OUTPUT_PATH = "public/cosmetic-data.json";
 const STATS_OUTPUT_PATH = "app/generated/valorant-stats.json";
 
+// valorant-api carries no release dates, so the "when did this skin go live" data
+// comes from valorant.gs, whose items feed exposes `released`. Its `key` is the
+// uuid of the skin's first level, hence the level lookup below.
+const RELEASE_SOURCE = "https://valorant.gs/api/items/";
+
 const rarityByTierRank = {
   0: "Select",
   1: "Deluxe",
@@ -37,7 +42,56 @@ function colorFromTier(tier) {
   return value ? `#${value.slice(0, 6)}` : "#718791";
 }
 
-const [weapons, buddies, cards, titles, sprays, flexes, contentTiers] = await Promise.all([
+const uuidKey = value => String(value ?? "").replace(/-/g, "").toLowerCase();
+
+// Hand-curated fallback: bundle uuid -> first day the bundle was sold. valorant.gs
+// only knows release dates for battle-pass skins, so store skins inherit the date
+// of the bundle that introduced them.
+const BUNDLE_TABLE_PATH = "scripts/bundle-releases.json";
+
+function readBundleTable() {
+  try {
+    return JSON.parse(fs.readFileSync(BUNDLE_TABLE_PATH, "utf8"));
+  } catch (error) {
+    console.warn(`未能读取礼包日期表：${error.message}`);
+    return {};
+  }
+}
+
+async function fetchReleases() {
+  // Release dates only drive the ordering inside one quality tier; the rest of the
+  // data must still build, so a missing source degrades to "no dates known".
+  const bundleDates = readBundleTable();
+  try {
+    const response = await fetch(RELEASE_SOURCE, {
+      headers: { "User-Agent": "ValorantBuild data updater" },
+    });
+    if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+    const payload = await response.json();
+    const items = Array.isArray(payload) ? payload : payload.items;
+    if (!Array.isArray(items)) throw new Error("响应缺少 items 数组");
+    const releases = new Map();
+    const obtains = new Map();
+    for (const item of items) {
+      if (item.kind !== "skin") continue;
+      const key = uuidKey(String(item.key).replace(/^item:/, ""));
+      if (item.obtain) obtains.set(key, item.obtain);
+      // A skin can sit in several bundles; the earliest one is the original release.
+      const fromBundles = (item.bundles ?? [])
+        .map(bundle => bundleDates[bundle])
+        .filter(Boolean)
+        .sort();
+      const released = item.released ?? fromBundles[0] ?? null;
+      if (released) releases.set(key, released);
+    }
+    return { releases, obtains };
+  } catch (error) {
+    console.warn(`未能获取上架日期，同品质排序将退回原始顺序：${error.message}`);
+    return { releases: new Map(), obtains: new Map() };
+  }
+}
+
+const [weapons, buddies, cards, titles, sprays, flexes, contentTiers, releases] = await Promise.all([
   fetchApi("weapons"),
   fetchApi("buddies"),
   fetchApi("playercards"),
@@ -45,7 +99,25 @@ const [weapons, buddies, cards, titles, sprays, flexes, contentTiers] = await Pr
   fetchApi("sprays"),
   fetchApi("flex"),
   fetchApi("contenttiers"),
+  fetchReleases(),
 ]);
+
+const releaseOf = skin => {
+  for (const level of skin.levels ?? []) {
+    const key = uuidKey(level.uuid);
+    if (releases.releases.has(key) || releases.obtains.has(key)) {
+      return {
+        releasedAt: releases.releases.get(key) ?? null,
+        obtain: releases.obtains.get(key) ?? null,
+      };
+    }
+  }
+  const key = uuidKey(skin.uuid);
+  return {
+    releasedAt: releases.releases.get(key) ?? null,
+    obtain: releases.obtains.get(key) ?? null,
+  };
+};
 
 const generatedAt = new Date().toISOString();
 const tierMap = new Map(contentTiers.map((tier) => [tier.uuid, tier]));
@@ -72,6 +144,7 @@ const output = {
             `未知品质等级：${tier.displayName}（rank=${tier.rank}, uuid=${tier.uuid}）`,
           );
         }
+        const source = releaseOf(skin);
         return {
           id: skin.uuid,
           name: skin.displayName,
@@ -81,6 +154,9 @@ const output = {
           rarityColor: colorFromTier(tier),
           rarityIcon: tier?.displayIcon ?? null,
           icon: skin.displayIcon ?? skin.levels[0]?.displayIcon ?? null,
+          releasedAt: source.releasedAt,
+          obtain: source.obtain,
+          battlePass: source.obtain === "pass",
           chromas: skin.chromas.map((chroma, index) => ({
             id: chroma.uuid,
             name: chroma.displayName,
@@ -126,6 +202,10 @@ const stats = {
   generatedAt,
   weaponCount: output.weapons.length,
   skinCount: output.weapons.reduce((sum, weapon) => sum + weapon.skins.length, 0),
+  datedSkinCount: output.weapons.reduce(
+    (sum, weapon) => sum + weapon.skins.filter(skin => skin.releasedAt).length,
+    0,
+  ),
   buddyCount: output.buddies.length,
 };
 
@@ -135,5 +215,6 @@ fs.writeFileSync(COSMETIC_OUTPUT_PATH, JSON.stringify(cosmeticOutput));
 fs.writeFileSync(STATS_OUTPUT_PATH, `${JSON.stringify(stats, null, 2)}\n`);
 
 console.log(
-  `已更新 ${stats.weaponCount} 把武器、${stats.skinCount} 款皮肤、${stats.buddyCount} 个挂饰。`,
+  `已更新 ${stats.weaponCount} 把武器、${stats.skinCount} 款皮肤、${stats.buddyCount} 个挂饰` +
+    `（其中 ${stats.datedSkinCount} 款有上架日期）。`,
 );

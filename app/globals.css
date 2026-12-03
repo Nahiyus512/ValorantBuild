@@ -282,41 +282,52 @@ html,body{width:100%;height:100%;overflow:hidden!important}
 .fixed-stage .spray-wheel:hover i:nth-child(3){border-right:2px solid #22ffc5}
 .fixed-stage .spray-wheel:hover span{border-color:#22ffc5!important;box-shadow:0 0 8px rgba(34,255,197,.35)}
 
-/* Column-specific weapon proportions, based on the 142px sidearm row */
+/* Column-specific weapon proportions, all columns bottom-aligned on the 890px
+   grid: 佩枪 keeps the six-row fallback grid, 冲锋枪 packs five cards plus two
+   category gaps (霰弹枪, 近战武器), 步枪 stretches five cards to the full height,
+   狙击枪 keeps five cards plus one category gap. */
 .fixed-stage .weapon-column:nth-child(2) .weapon-column-grid,
 .fixed-stage .weapon-column:nth-child(3) .weapon-column-grid,
 .fixed-stage .weapon-column:nth-child(4) .weapon-column-grid{
   position:relative!important;display:block!important;
 }
+
+/* 冲锋枪: 2 SMG + 霰弹枪 gap + 2 shotguns + 近战武器 gap + melee = 890px */
 .fixed-stage .weapon-column:nth-child(2) .weapon-tile{
-  position:absolute!important;height:191.7px!important;min-height:191.7px!important;
+  position:absolute!important;height:146.16px!important;min-height:146.16px!important;
 }
 .fixed-stage .weapon-column:nth-child(2) .weapon-tile:nth-of-type(1){top:0}
-.fixed-stage .weapon-column:nth-child(2) .weapon-tile:nth-of-type(2){top:199.3px}
-.fixed-stage .weapon-column:nth-child(2) .weapon-tile:nth-of-type(3){top:499px}
-.fixed-stage .weapon-column:nth-child(2) .weapon-tile:nth-of-type(4){top:698.3px}
-.fixed-stage .weapon-column:nth-child(2) .weapon-column-grid>h3{position:absolute;top:431px;width:100%;height:28px!important;line-height:28px!important}
+.fixed-stage .weapon-column:nth-child(2) .weapon-tile:nth-of-type(2){top:153.76px}
+.fixed-stage .weapon-column:nth-child(2) .weapon-tile:nth-of-type(3){top:371.92px}
+.fixed-stage .weapon-column:nth-child(2) .weapon-tile:nth-of-type(4){top:525.68px}
+.fixed-stage .weapon-column:nth-child(2) .weapon-tile:nth-of-type(5){top:743.84px}
+.fixed-stage .weapon-column:nth-child(2) .weapon-column-grid>h3{position:absolute;width:100%;height:28px!important;line-height:28px!important}
+.fixed-stage .weapon-column:nth-child(2) .weapon-column-grid>h3:nth-of-type(1){top:321.92px}
+.fixed-stage .weapon-column:nth-child(2) .weapon-column-grid>h3:nth-of-type(2){top:693.84px}
+.fixed-stage .weapon-column:nth-child(2) .weapon-tile>img:first-child{height:126px!important}
 
-.fixed-stage .weapon-column:nth-child(3) .weapon-tile,
-.fixed-stage .weapon-column:nth-child(4) .weapon-tile{
-  position:absolute!important;height:151.84px!important;min-height:151.84px!important;
+/* 步枪: five cards stretched to fill the column, no gap left at the bottom */
+.fixed-stage .weapon-column:nth-child(3) .weapon-tile{
+  position:absolute!important;height:171.92px!important;min-height:171.92px!important;
 }
-.fixed-stage .weapon-column:nth-child(3) .weapon-tile:nth-of-type(1),
-.fixed-stage .weapon-column:nth-child(4) .weapon-tile:nth-of-type(1){top:0}
-.fixed-stage .weapon-column:nth-child(3) .weapon-tile:nth-of-type(2),
-.fixed-stage .weapon-column:nth-child(4) .weapon-tile:nth-of-type(2){top:159.44px}
-.fixed-stage .weapon-column:nth-child(3) .weapon-tile:nth-of-type(3),
-.fixed-stage .weapon-column:nth-child(4) .weapon-tile:nth-of-type(3){top:318.88px}
-.fixed-stage .weapon-column:nth-child(3) .weapon-tile:nth-of-type(4){top:478.32px}
-.fixed-stage .weapon-column:nth-child(3) .weapon-tile:nth-of-type(5),
-.fixed-stage .weapon-column:nth-child(4) .weapon-tile:nth-of-type(5){top:738.16px}
-.fixed-stage .weapon-column:nth-child(3) .weapon-column-grid>h3{position:absolute;top:670.16px;width:100%;height:28px!important;line-height:28px!important}
-.fixed-stage .weapon-column:nth-child(4) .weapon-tile:nth-of-type(4){top:578.72px}
-.fixed-stage .weapon-column:nth-child(4) .weapon-column-grid>h3{position:absolute;top:510.72px;width:100%;height:28px!important;line-height:28px!important}
+.fixed-stage .weapon-column:nth-child(3) .weapon-tile:nth-of-type(1){top:0}
+.fixed-stage .weapon-column:nth-child(3) .weapon-tile:nth-of-type(2){top:179.52px}
+.fixed-stage .weapon-column:nth-child(3) .weapon-tile:nth-of-type(3){top:359.04px}
+.fixed-stage .weapon-column:nth-child(3) .weapon-tile:nth-of-type(4){top:538.56px}
+.fixed-stage .weapon-column:nth-child(3) .weapon-tile:nth-of-type(5){top:718.08px}
+.fixed-stage .weapon-column:nth-child(3) .weapon-tile>img:first-child{height:148px!important}
 
-.fixed-stage .weapon-column:nth-child(2) .weapon-tile>img:first-child{height:160px!important}
-.fixed-stage .weapon-column:nth-child(3) .weapon-tile>img:first-child,
-.fixed-stage .weapon-column:nth-child(4) .weapon-tile>img:first-child{height:130px!important}
+/* 狙击枪: 3 snipers + 机枪 gap + 2 machine guns = 890px */
+.fixed-stage .weapon-column:nth-child(4) .weapon-tile{
+  position:absolute!important;height:159.04px!important;min-height:159.04px!important;
+}
+.fixed-stage .weapon-column:nth-child(4) .weapon-tile:nth-of-type(1){top:0}
+.fixed-stage .weapon-column:nth-child(4) .weapon-tile:nth-of-type(2){top:166.64px}
+.fixed-stage .weapon-column:nth-child(4) .weapon-tile:nth-of-type(3){top:333.28px}
+.fixed-stage .weapon-column:nth-child(4) .weapon-tile:nth-of-type(4){top:564.32px}
+.fixed-stage .weapon-column:nth-child(4) .weapon-tile:nth-of-type(5){top:730.96px}
+.fixed-stage .weapon-column:nth-child(4) .weapon-column-grid>h3{position:absolute;top:514.32px;width:100%;height:28px!important;line-height:28px!important}
+.fixed-stage .weapon-column:nth-child(4) .weapon-tile>img:first-child{height:137px!important}
 
 /* Replaceable player-card frame */
 .fixed-stage .profile-panel{background:none}
@@ -387,30 +398,6 @@ html,body{width:100%;height:100%;overflow:hidden!important}
 .fixed-stage .spray-wheel:hover{border-color:#22ffc5!important;box-shadow:0 0 15px rgba(34,255,197,.18)}
 .fixed-stage .spray-wheel:hover:before,.fixed-stage .spray-wheel:hover:after{height:2px;background:#22ffc5}
 .fixed-stage .spray-wheel:hover i{transform:scale(1.06);box-shadow:0 0 0 2px #22ffc5,0 0 9px rgba(34,255,197,.3)}
-
-/* Final proportional pass: a shared 72px category gap */
-.fixed-stage .weapon-column:nth-child(2) .weapon-tile{height:200.7px!important;min-height:200.7px!important}
-.fixed-stage .weapon-column:nth-child(2) .weapon-tile:nth-of-type(1){top:0}
-.fixed-stage .weapon-column:nth-child(2) .weapon-tile:nth-of-type(2){top:208.3px}
-.fixed-stage .weapon-column:nth-child(2) .weapon-tile:nth-of-type(3){top:481px}
-.fixed-stage .weapon-column:nth-child(2) .weapon-tile:nth-of-type(4){top:689.3px}
-.fixed-stage .weapon-column:nth-child(2) .weapon-column-grid>h3{top:431px}
-.fixed-stage .weapon-column:nth-child(2) .weapon-tile>img:first-child{height:169px!important}
-
-.fixed-stage .weapon-column:nth-child(3) .weapon-tile,
-.fixed-stage .weapon-column:nth-child(4) .weapon-tile{height:159.04px!important;min-height:159.04px!important}
-.fixed-stage .weapon-column:nth-child(3) .weapon-tile:nth-of-type(2),
-.fixed-stage .weapon-column:nth-child(4) .weapon-tile:nth-of-type(2){top:166.64px}
-.fixed-stage .weapon-column:nth-child(3) .weapon-tile:nth-of-type(3),
-.fixed-stage .weapon-column:nth-child(4) .weapon-tile:nth-of-type(3){top:333.28px}
-.fixed-stage .weapon-column:nth-child(3) .weapon-tile:nth-of-type(4){top:499.92px}
-.fixed-stage .weapon-column:nth-child(3) .weapon-tile:nth-of-type(5),
-.fixed-stage .weapon-column:nth-child(4) .weapon-tile:nth-of-type(5){top:730.96px}
-.fixed-stage .weapon-column:nth-child(3) .weapon-column-grid>h3{top:681px}
-.fixed-stage .weapon-column:nth-child(4) .weapon-tile:nth-of-type(4){top:564.32px}
-.fixed-stage .weapon-column:nth-child(4) .weapon-column-grid>h3{top:514.32px}
-.fixed-stage .weapon-column:nth-child(3) .weapon-tile>img:first-child,
-.fixed-stage .weapon-column:nth-child(4) .weapon-tile>img:first-child{height:137px!important}
 
 /* Player card: rectangular upper 3/4, fading inverted-triangle lower 1/4 */
 .fixed-stage .profile-panel{grid-template-rows:36px 567px 48px 275px!important}
@@ -655,6 +642,11 @@ html,body{width:100%;height:100%;overflow:hidden!important}
 .fixed-stage .filter-divider span{position:absolute;left:50%;bottom:-6px;width:12px;height:12px;transform:translateX(-50%) rotate(45deg);border:1px solid #52666d;background:#0d1b24}
 .fixed-stage .filter-columns{display:grid;grid-template-columns:1fr 1fr;gap:30px;padding-top:45px}
 .fixed-stage .filter-columns h3{font-size:20px;margin:0 0 14px}
+.fixed-stage .filter-columns .filter-subhead{margin-top:26px}
+/* The 屏蔽 toggle borrows the sort list's round indicator instead of the diamond. */
+.fixed-stage .filter-option.filter-round .filter-check:before{
+  inset:20px;width:auto;height:auto;transform:none;border-radius:50%;border-color:#91a0a5;
+}
 .fixed-stage .filter-option,.fixed-stage .sort-option{
   height:68px;margin-bottom:8px;display:flex;align-items:center;background:#192832;cursor:pointer;
 }
