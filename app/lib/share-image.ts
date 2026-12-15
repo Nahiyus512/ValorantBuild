@@ -1,28 +1,56 @@
-const transparentPixel = "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
+const cache = new Map<string, Promise<string>>();
 
-export async function asDataUrl(src: string): Promise<string> {
-  try {
-    const response = await fetch(new URL(src, window.location.href).href, { mode: "cors" });
-    if (!response.ok) throw new Error("image");
-    const blob = await response.blob();
-    return await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(String(reader.result));
-      reader.onerror = reject;
-      reader.readAsDataURL(blob);
-    });
-  } catch {
-    return transparentPixel;
+async function readAsset(src: string): Promise<string> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const response = await fetch(src, {
+        cache: attempt ? "reload" : "force-cache",
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!response.ok) throw new Error();
+      const blob = await response.blob();
+      if (!blob.size) throw new Error();
+      if (!src.endsWith(".ttf")) {
+        const bitmap = await createImageBitmap(blob);
+        bitmap.close();
+      }
+      return await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    } catch {
+      if (attempt) throw new Error("资源加载失败，请检查网络后重试：" + src);
+    }
   }
+  throw new Error("资源读取失败");
 }
 
-export async function embedCloneImages(source: ParentNode, clone: ParentNode): Promise<void> {
-  const sourceImages = Array.from(source.querySelectorAll("img"));
-  const clonedImages = Array.from(clone.querySelectorAll("img"));
-  const embedded = await Promise.all(sourceImages.map(image => asDataUrl(image.currentSrc || image.src)));
-  clonedImages.forEach((image, index) => {
-    image.src = embedded[index] ?? transparentPixel;
+export function asDataUrl(src: string): Promise<string> {
+  const hit = cache.get(src);
+  if (hit) return hit;
+  const pending = readAsset(src).catch(error => {
+    cache.delete(src);
+    throw error;
   });
+  if (cache.size >= 48) cache.delete(cache.keys().next().value!);
+  cache.set(src, pending);
+  return pending;
+}
+
+export async function embedCloneImages(clone: ParentNode): Promise<void> {
+  const queue = Array.from(clone.querySelectorAll("img"));
+  async function worker() {
+    while (queue.length) {
+      const image = queue.pop()!;
+      const src = image.src;
+      image.removeAttribute("srcset");
+      image.loading = "eager";
+      image.src = await asDataUrl(src);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(queue.length, 8) }, worker));
 }
 
 export function collectPageCss(): string {
@@ -40,7 +68,7 @@ export function collectPageCss(): string {
     .replaceAll("url(/", `url(${window.location.origin}/`);
 }
 
-export async function renderElementToPng(
+export async function renderShareImage(
   element: HTMLElement,
   width: number,
   height: number,
@@ -64,8 +92,10 @@ export async function renderElementToPng(
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
-  canvas.getContext("2d")?.drawImage(image, 0, 0);
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("画布创建失败");
+  context.drawImage(image, 0, 0);
   return await new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("图片编码失败")), "image/png");
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("图片编码失败")), "image/jpeg", 0.92);
   });
 }

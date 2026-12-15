@@ -282,53 +282,29 @@ html,body{width:100%;height:100%;overflow:hidden!important}
 .fixed-stage .spray-wheel:hover i:nth-child(3){border-right:2px solid #22ffc5}
 .fixed-stage .spray-wheel:hover span{border-color:#22ffc5!important;box-shadow:0 0 8px rgba(34,255,197,.35)}
 
-/* Column-specific weapon proportions, all columns bottom-aligned on the 890px
-   grid: 佩枪 keeps the six-row fallback grid, 冲锋枪 packs five cards plus two
-   category gaps (霰弹枪, 近战武器), 步枪 stretches five cards to the full height,
-   狙击枪 keeps five cards plus one category gap. */
-.fixed-stage .weapon-column:nth-child(2) .weapon-column-grid,
-.fixed-stage .weapon-column:nth-child(3) .weapon-column-grid,
-.fixed-stage .weapon-column:nth-child(4) .weapon-column-grid{
-  position:relative!important;display:block!important;
-}
 
-/* 冲锋枪: 2 SMG + 霰弹枪 gap + 2 shotguns + 近战武器 gap + melee = 890px */
-.fixed-stage .weapon-column:nth-child(2) .weapon-tile{
-  position:absolute!important;height:146.16px!important;min-height:146.16px!important;
+.fixed-stage .weapon-board .weapon-column-grid {
+  display:grid!important;
+  grid-template-rows:repeat(6,minmax(0,1fr))!important;
+  gap:10px!important;
 }
-.fixed-stage .weapon-column:nth-child(2) .weapon-tile:nth-of-type(1){top:0}
-.fixed-stage .weapon-column:nth-child(2) .weapon-tile:nth-of-type(2){top:153.76px}
-.fixed-stage .weapon-column:nth-child(2) .weapon-tile:nth-of-type(3){top:371.92px}
-.fixed-stage .weapon-column:nth-child(2) .weapon-tile:nth-of-type(4){top:525.68px}
-.fixed-stage .weapon-column:nth-child(2) .weapon-tile:nth-of-type(5){top:743.84px}
-.fixed-stage .weapon-column:nth-child(2) .weapon-column-grid>h3{position:absolute;width:100%;height:28px!important;line-height:28px!important}
-.fixed-stage .weapon-column:nth-child(2) .weapon-column-grid>h3:nth-of-type(1){top:321.92px}
-.fixed-stage .weapon-column:nth-child(2) .weapon-column-grid>h3:nth-of-type(2){top:693.84px}
-.fixed-stage .weapon-column:nth-child(2) .weapon-tile>img:first-child{height:126px!important}
-
-/* 步枪: five cards stretched to fill the column, no gap left at the bottom */
-.fixed-stage .weapon-column:nth-child(3) .weapon-tile{
-  position:absolute!important;height:171.92px!important;min-height:171.92px!important;
+.fixed-stage .weapon-column:nth-child(2) .weapon-column-grid {
+  grid-template-rows:1fr 1fr 38px 1fr 1fr 38px 1fr!important;
 }
-.fixed-stage .weapon-column:nth-child(3) .weapon-tile:nth-of-type(1){top:0}
-.fixed-stage .weapon-column:nth-child(3) .weapon-tile:nth-of-type(2){top:179.52px}
-.fixed-stage .weapon-column:nth-child(3) .weapon-tile:nth-of-type(3){top:359.04px}
-.fixed-stage .weapon-column:nth-child(3) .weapon-tile:nth-of-type(4){top:538.56px}
-.fixed-stage .weapon-column:nth-child(3) .weapon-tile:nth-of-type(5){top:718.08px}
-.fixed-stage .weapon-column:nth-child(3) .weapon-tile>img:first-child{height:148px!important}
-
-/* 狙击枪: 3 snipers + 机枪 gap + 2 machine guns = 890px */
-.fixed-stage .weapon-column:nth-child(4) .weapon-tile{
-  position:absolute!important;height:159.04px!important;min-height:159.04px!important;
+.fixed-stage .weapon-column:nth-child(3) .weapon-column-grid {
+  grid-template-rows:repeat(5,1fr)!important;
 }
-.fixed-stage .weapon-column:nth-child(4) .weapon-tile:nth-of-type(1){top:0}
-.fixed-stage .weapon-column:nth-child(4) .weapon-tile:nth-of-type(2){top:166.64px}
-.fixed-stage .weapon-column:nth-child(4) .weapon-tile:nth-of-type(3){top:333.28px}
-.fixed-stage .weapon-column:nth-child(4) .weapon-tile:nth-of-type(4){top:564.32px}
-.fixed-stage .weapon-column:nth-child(4) .weapon-tile:nth-of-type(5){top:730.96px}
-.fixed-stage .weapon-column:nth-child(4) .weapon-column-grid>h3{position:absolute;top:514.32px;width:100%;height:28px!important;line-height:28px!important}
-.fixed-stage .weapon-column:nth-child(4) .weapon-tile>img:first-child{height:137px!important}
-
+.fixed-stage .weapon-column:nth-child(4) .weapon-column-grid {
+  grid-template-rows:1fr 1fr 1fr 38px 1fr 1fr!important;
+}
+.fixed-stage .weapon-board .weapon-tile {
+  height:100%!important; min-height:0!important;
+}
+.fixed-stage .weapon-board .weapon-tile>img:first-child {
+  position:absolute;inset:5px 12px 21px;
+  width:calc(100% - 24px)!important;height:calc(100% - 26px)!important;
+  object-fit:contain!important;
+}
 /* Replaceable player-card frame */
 .fixed-stage .profile-panel{background:none}
 .fixed-stage .profile-panel>h2,
@@ -767,9 +743,7 @@ html,body{width:100%;height:100%;overflow:hidden!important}
 }
 
 /* Shared top bar for home and selector */
-.fixed-stage .shared-topbar .home-mark:before{width:780px!important}
-.fixed-stage .shared-topbar .top-rank{left:650px}
-.fixed-stage .shared-topbar .top-export{right:650px}
+.fixed-stage .shared-topbar .home-mark:before{width:1100px!important;left:50%}
 .fixed-stage .shared-topbar .top-return{left:0;padding:0 22px}
 .fixed-stage .top-weapon{
   position:absolute;left:150px;top:0;height:58px;display:flex;align-items:center;
@@ -797,8 +771,6 @@ html,body{width:100%;height:100%;overflow:hidden!important}
 .fixed-stage .inner-spokes:before,.fixed-stage .inner-spokes:after{display:none!important}
 
 /* Final selector alignment and deterministic custom scrollbar */
-.fixed-stage .shared-topbar .top-rank{left:710px}
-.fixed-stage .shared-topbar .top-export{right:710px}
 .fixed-stage .item-browser{padding:8px 0 0!important}
 .fixed-stage .browser-tools{width:872px!important;margin-bottom:16px}
 .fixed-stage .skin-grid,.fixed-stage .buddy-grid{
@@ -822,8 +794,6 @@ html,body{width:100%;height:100%;overflow:hidden!important}
 .fixed-stage .chroma-row{bottom:12px!important}
 
 /* Precision alignment pass */
-.fixed-stage .shared-topbar .top-rank{left:685px}
-.fixed-stage .shared-topbar .top-export{right:685px}
 .fixed-stage .shared-topbar .top-return{left:0;padding:0!important;text-align:left}
 .fixed-stage .top-return span{display:inline-block;margin-right:7px;font-size:50px;line-height:1;vertical-align:-5px}
 
@@ -1429,11 +1399,11 @@ html,body{width:100%;height:100%;overflow:hidden!important}
 .fixed-stage .tier-label span:hover{background:rgba(255,255,255,.15)}
 .fixed-stage .tier-label span:focus{background:rgba(255,255,255,.2)}
 .fixed-stage .tier-items{
-  flex:1;display:grid;grid-template-columns:repeat(auto-fill,181px);grid-auto-rows:122px;
-  gap:0 6px;padding:0 8px;align-content:start;align-items:stretch;position:relative;
+  flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(122px,auto);
+  gap:0;padding:0;align-content:stretch;align-items:stretch;position:relative;
 }
 .fixed-stage .tier-skin-item{
-  width:181px;height:122px;
+  width:100%;height:auto;min-height:122px;
   display:flex;align-items:center;justify-content:center;cursor:grab;position:relative;
   background:rgba(20,54,68,.5);border:1px solid #36515c;padding:0;transition:border-color .2s ease;
   min-width:0;
@@ -1441,7 +1411,7 @@ html,body{width:100%;height:100%;overflow:hidden!important}
 .fixed-stage .tier-skin-item:hover{border-color:#22ffc5}
 .fixed-stage .tier-skin-item:active{cursor:grabbing}
 .fixed-stage .tier-skin-item.dragging{opacity:.28;filter:saturate(.35)}
-.fixed-stage .tier-skin-item img{width:181px;height:122px;object-fit:contain;pointer-events:none;display:block}
+.fixed-stage .tier-skin-item img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;display:block}
 .fixed-stage .ranking-drop-marker{
   position:absolute;z-index:8;top:0;bottom:0;width:2px;
   background:#22ffc5;box-shadow:0 0 8px rgba(34,255,197,.9);pointer-events:none;
@@ -1530,13 +1500,299 @@ html,body{width:100%;height:100%;overflow:hidden!important}
 }
 .fixed-stage.ranking-export-stage .ranking-tier-list::-webkit-scrollbar{display:none!important}
 .fixed-stage.ranking-export-stage .ranking-tier-list{width:1920px!important;padding:16px 60px!important}
-.fixed-stage.ranking-export-stage .tier-items{grid-template-columns:repeat(8,181px)!important}
+.fixed-stage.ranking-export-stage .tier-items{grid-template-columns:repeat(9,minmax(0,1fr))!important}
 .fixed-stage .ranking-builder:has(.ranking-pool.collapsed) .ranking-tier-region{flex-basis:calc(100% - 66px);width:calc(100% - 66px)}
 .fixed-stage .ranking-builder:has(.ranking-pool.collapsed) .ranking-tier-list{padding-right:23px}
-.fixed-stage .ranking-builder:has(.ranking-pool.collapsed) .tier-items{grid-template-columns:repeat(9,181px);column-gap:3px}
+.fixed-stage .ranking-builder:has(.ranking-pool.collapsed) .tier-items{grid-template-columns:repeat(9,minmax(0,1fr))}
 .fixed-stage .ranking-clear,.fixed-stage:has(.ranking-pool.collapsed) .ranking-clear{margin-right:29px}
 .fixed-stage .ranking-tier-region .ranking-scrollbar{top:16px;right:32px;height:calc(100% - 32px)}
 
 .fixed-stage .pool-empty{
   grid-column:1/-1;text-align:center;color:#607a84;font-size:16px;padding:40px 0;
 }
+
+.fixed-stage .ranking-tier-region .ranking-tier-list {
+  display:flex;
+  flex-direction:column;
+}
+.fixed-stage .ranking-tier-region .ranking-tier { flex:0 0 20%;min-height:0 }
+
+.fixed-stage .loadout-layout .weapon-board { transform:none }
+.fixed-stage .loadout-layout {
+  padding-inline:70px!important;
+}
+.fixed-stage .loadout-layout .weapon-tile {
+  background:linear-gradient(155deg,#244c5c99,#0a2334aa);
+  border:1px solid #8cc4ce52;
+}
+.fixed-stage .loadout-layout .weapon-tile:is(:hover,:focus-visible) {
+  background:linear-gradient(145deg,#28796e99,#143e49cc);
+  border-color:#74ffe0;
+  box-shadow:inset 0 -3px #74ffe0;
+}
+.fixed-stage .loadout-layout .weapon-tile span {
+  font-size:15px!important;
+  left:12px;
+  color:#c2d6dc;
+}
+
+.fixed-stage .ranking-select-layout .weapon-tile span {
+  display:block!important;left:12px;font-size:16px!important;color:#d5ebe9;
+}
+
+
+/* Match each hit area to the sloping edges of the 1100px header and 360px title. */
+.fixed-stage .shared-topbar :is(.top-shuffle,.top-rank,.top-export,.collection-reset) {
+  position:absolute;z-index:3;top:0;height:58px;padding:0;border:0;
+  display:grid;place-items:center;
+  color:#fff;background:transparent;font-size:25px;cursor:pointer;
+  transition:color .2s ease!important;
+}
+.fixed-stage .shared-topbar .top-shuffle {
+  left:410px;width:266px;clip-path:polygon(0 0,200px 0,100% 100%,66px 100%);
+}
+.fixed-stage .shared-topbar .top-rank {
+  left:610px;width:220.4px;padding-left:8px;
+  clip-path:polygon(0 0,170px 0,100% 100%,66px 100%);
+}
+.fixed-stage .shared-topbar .top-export {
+  right:610px;width:220.4px;padding-right:8px;
+  clip-path:polygon(50.4px 0,100% 0,154.4px 100%,0 100%);
+}
+.fixed-stage .shared-topbar .collection-reset {
+  right:410px;width:266px;clip-path:polygon(66px 0,100% 0,200px 100%,0 100%);
+}
+.fixed-stage .shared-topbar :is(.top-rank,.top-export)::after {
+  content:"";position:absolute;inset-block:0;width:1.5px;background:#c0d0db66;pointer-events:none;
+}
+.fixed-stage .shared-topbar .top-rank::after {left:33px;transform:skewX(48.69deg)}
+.fixed-stage .shared-topbar .top-export::after {right:33px;transform:skewX(-48.69deg)}
+.fixed-stage .shared-topbar :is(.top-shuffle,.top-rank,.top-export,.collection-reset):is(:hover,:focus-visible,:active) {
+  color:#22ffc5!important;
+}
+
+.share-preview-image {overflow:auto}
+.share-preview-image img {aspect-ratio:auto;max-height:calc(100dvh - 226px)}
+.share-save-button {flex-shrink:0}
+.game-shell>.fixed-stage:has(>.ranking-builder) {
+  height:calc(100dvh / var(--canvas-scale));
+}
+.game-shell>.fixed-stage>.ranking-builder {height:calc(100% - 58px)}
+
+.fixed-stage .weapon-board .weapon-tile>img[src^="/standard/"] {
+  filter:brightness(1.32) drop-shadow(0 5px 5px #0006);
+}
+
+.fixed-stage .loadout-layout .weapon-tile {
+  background:linear-gradient(115deg,#98c5cf21,#80b6c314);
+  border:1px solid #b3cbd342;
+}
+.fixed-stage .loadout-layout .weapon-tile span {
+  left:9px;font-size:13px!important;font-weight:400!important;color:#b8c6cc;
+}
+.fixed-stage .profile-panel .player-card {
+  aspect-ratio:268/640;width:237px!important;padding:0!important;
+}
+.fixed-stage .profile-panel .player-card[style] .player-card-inner {
+  background-color:transparent!important;
+  background-image:var(--card-art)!important;
+  clip-path:polygon(0 0,100% 0,100% 75%,50% 95%,0 75%)!important;
+}
+.fixed-stage .profile-panel .player-card .card-energy {
+  position:absolute;top:-14px!important;height:28px!important;
+  display:grid;place-items:center;z-index:9;
+  background-size:100% 3px!important;
+}
+.fixed-stage .profile-panel .card-energy img {
+  position:absolute;width:66px;height:28px;object-fit:contain;z-index:2;
+}
+.fixed-stage .profile-panel .card-energy input {
+  top:0;width:34px;height:28px;line-height:28px;border:0;
+  background:transparent;padding:0;font:700 13px Arial;z-index:3;
+}
+.fixed-stage .profile-panel .player-card-inner .card-id {
+  bottom:151px!important;height:36px;font-size:17px;background:#f3df91;
+}
+.fixed-stage .profile-panel .player-card-inner>small {
+  bottom:124px!important;height:27px;line-height:27px;font-size:14px;
+  background:#091622ba;text-align:center;
+}
+
+.fixed-stage .ranking-tier-region .tier-items { min-height:0;grid-auto-rows:minmax(0,1fr) }
+.fixed-stage .ranking-tier-region :is(.tier-skin-item,.ranking-empty-drop) { min-height:0;height:100% }
+.fixed-stage .ranking-tier-region .tier-label {overflow:hidden}
+.fixed-stage.ranking-export-stage .tier-items {grid-template-rows:none!important}
+
+/* Collection coordinates are in the 1920 x 1080 stage. */
+.game-shell:has(.loadout-layout),
+.fixed-stage:has(.loadout-layout) {
+  --cell: min(13.258vw,23.57vh);
+  background:
+    repeating-linear-gradient(45deg,transparent 0 calc(var(--cell) - 1px),#34567545 var(--cell),transparent calc(var(--cell) + 1px)),
+    repeating-linear-gradient(-45deg,transparent 0 calc(var(--cell) - 1px),#34567545 var(--cell),transparent calc(var(--cell) + 1px)),
+    radial-gradient(ellipse 80% 36% at 48% 80%,#203b57,transparent 70%),
+    linear-gradient(#101a2b,#20232d 30%,#1e2632);
+}
+.fixed-stage:has(.loadout-layout) {--cell:254.56px}
+.game-shell>.fixed-stage:has(.loadout-layout) {background:transparent}
+.game-shell:has(.loadout-layout)>.background-layer,
+.fixed-stage:has(.loadout-layout) .background-layer {display:none}
+.fixed-stage .loadout-layout {
+  width:1618px!important;height:860px!important;padding:0!important;
+  transform-origin:top left;transform:translate(62px,34px) scale(1.11);
+  grid-template-columns:1320px 244px!important;gap:54px!important;
+}
+.fixed-stage .loadout-layout .weapon-board {
+  width:1320px!important;height:846px!important;
+  grid-template-columns:repeat(4,300px)!important;gap:40px!important;
+}
+.fixed-stage .loadout-layout .weapon-column {height:846px!important;width:300px!important}
+.fixed-stage .loadout-layout :is(.weapon-column>h2,.profile-panel h2,.weapon-column-grid>h3) {
+  color:#eeeae3;font-size:25px!important;height:45px!important;line-height:29px!important;
+  text-align:center;font-weight:900;margin:0!important;letter-spacing:0;
+}
+.fixed-stage .loadout-layout .weapon-column-grid>h3 {height:50px!important;line-height:55px!important}
+.fixed-stage .loadout-layout .weapon-column-grid {height:801px!important;gap:15px!important}
+.fixed-stage .loadout-layout .weapon-column:nth-child(2) .weapon-column-grid {
+  grid-template-rows:1fr 1fr 50px 1fr 1fr 50px 1fr!important;
+}
+.fixed-stage .loadout-layout .weapon-column:nth-child(4) .weapon-column-grid {
+  grid-template-rows:1fr 1fr 1fr 50px 1fr 1fr!important;
+}
+.fixed-stage .loadout-layout .weapon-board .weapon-tile {
+  --edge:#e8e4de38;--thickness:2.25px;
+  width:100%!important;border:0!important;isolation:isolate;
+  background:linear-gradient(#ffffff18,#ffffff0e 50%)!important;
+  box-shadow:none!important;
+}
+.fixed-stage .loadout-layout .weapon-board .weapon-tile::before {
+  content:"";display:block;position:absolute;inset:0;height:auto;z-index:3;pointer-events:none;
+  background:
+    linear-gradient(90deg,var(--edge) 12.375%,transparent 12.375% 87.625%,var(--edge) 87.625%) bottom/100% var(--thickness) no-repeat,
+    linear-gradient(90deg,transparent 12.375%,#e8e4de38 12.375% 24.75%,transparent 24.75% 75.25%,#e8e4de38 75.25% 87.625%,transparent 87.625%) bottom/100% 2.25px no-repeat;
+  box-shadow:inset var(--thickness) 0 var(--edge),inset calc(-1 * var(--thickness)) 0 var(--edge),inset 0 var(--thickness) var(--edge);
+  transition:box-shadow .1s;
+}
+.fixed-stage .loadout-layout .weapon-board .weapon-tile::after {
+  content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  width:46%;height:2.25px;background:#eeebe959;box-shadow:none;animation:none;
+  transition:width .19s ease,height .09s .19s,background-color .15s;
+}
+.fixed-stage .loadout-layout .weapon-board .weapon-tile:is(:hover,:focus-visible) {
+  --edge:#2ffbd5;--thickness:3.75px;
+  background:
+    linear-gradient(transparent 58%,#0dffca12 78%,#00ffbf70),
+    linear-gradient(#1d505f99,#15535baf)!important;
+}
+.fixed-stage .loadout-layout .weapon-board .weapon-tile:is(:hover,:focus-visible) .tile-pattern {
+  position:absolute;inset:60% 0 0;pointer-events:none;z-index:-1;
+  mask-image:linear-gradient(transparent,#000);
+  background:repeating-linear-gradient(45deg,#71ffe51c 0 1px,transparent 1px 27px),
+    repeating-linear-gradient(-45deg,#71ffe51c 0 1px,transparent 1px 27px);
+}
+.fixed-stage .loadout-layout .weapon-board .weapon-tile:is(:hover,:focus-visible)::after {
+  width:calc(75.25% + 2px);height:3.75px;background:var(--edge);
+  transition:height .1s ease,background-color .1s ease,width .24s cubic-bezier(.22,.72,.18,1) .1s;
+}
+.fixed-stage .loadout-layout .weapon-board .weapon-tile:is(:hover,:focus-visible)>img:first-child {
+  transform:scale(1.1)!important;filter:none;
+}
+.fixed-stage .loadout-layout .weapon-board .weapon-tile:is(:hover,:focus-visible) span {color:#fff}
+.fixed-stage .loadout-layout .weapon-board .weapon-tile>img:first-child {
+  inset:10% 10% auto!important;width:80%!important;height:75%!important;
+  transform:none!important;object-fit:contain!important;
+}
+.fixed-stage .loadout-layout .weapon-board .weapon-column:first-child .weapon-tile>img:first-child {
+  height:52%!important;top:21%!important;
+}
+.fixed-stage .loadout-layout .weapon-board .weapon-column:nth-child(2) .weapon-tile>img:first-child {
+  height:60%!important;top:17%!important;
+}
+.fixed-stage .loadout-layout .weapon-board .weapon-tile span {
+  color:#73838a;font-size:11px!important;bottom:8px!important;left:8px!important;
+}
+.fixed-stage .loadout-layout .weapon-tile img.tile-buddy {
+  position:absolute;right:3px!important;bottom:9px!important;width:42px!important;height:48px!important;
+  object-fit:contain!important;transform:none!important;
+}
+.fixed-stage .loadout-layout .profile-panel {
+  width:244px!important;height:860px!important;grid-template-rows:52px 521px 43px 244px!important;
+  gap:0!important;justify-items:center;align-items:start;
+}
+.fixed-stage .loadout-layout .profile-panel .spray-wheel {
+  width:275px!important;height:275px!important;transform:scale(.885);transform-origin:center top;
+  justify-self:center;grid-column:1;
+}
+.fixed-stage .loadout-layout .profile-panel {grid-template-columns:244px}
+.fixed-stage .loadout-layout .profile-panel .player-card {
+  width:206px!important;height:480px!important;aspect-ratio:auto;isolation:isolate;
+  margin:0!important;filter:none!important;
+}
+.fixed-stage .loadout-layout .player-card[style] .player-card-inner {
+  clip-path:none!important;background:none!important;overflow:visible;box-shadow:none!important;
+}
+.fixed-stage .loadout-layout .player-card .card-energy {
+  top:-9px!important;height:24px!important;background-size:100% 6px!important;
+}
+.fixed-stage .loadout-layout .player-card .card-energy img {width:55px;height:24px}
+.fixed-stage .loadout-layout .player-card .card-energy input {height:24px;line-height:24px;font-size:11px}
+.banner-art,.banner-shade,.banner-lines,.banner-wing {position:absolute;pointer-events:none}
+.banner-art {
+  inset:0 0 -24px;background:var(--card-art) center top/100% 100% no-repeat;
+  mask-image:linear-gradient(#000 75%,transparent 100%);
+}
+.banner-shade {
+  inset:50% 0 -24px;z-index:1;
+}
+.banner-shade::before,.banner-shade::after {
+  content:"";position:absolute;inset:0;opacity:0;
+}
+.banner-shade::before {
+  background:linear-gradient(transparent 0%,#0fffc808 21%,#05f5ae32 62%,transparent 93%);
+  transition:opacity .24s ease;
+}
+.banner-shade::after {
+  background:repeating-linear-gradient(45deg,#33ffd62b 0 1px,transparent 1px 29px),
+    repeating-linear-gradient(-45deg,#33ffd62b 0 1px,transparent 1px 29px);
+  mask-image:linear-gradient(transparent 23%,#000 58%,transparent 93%);
+}
+@keyframes banner-grid-flash {
+  0%,100% {opacity:0}
+  48% {opacity:.78}
+}
+.player-card:hover .banner-shade::before {opacity:1}
+.player-card:hover .banner-shade::after {animation:banner-grid-flash 1.9s ease-in-out}
+.banner-lines {
+  inset:0;width:100%;height:100%;fill:none;stroke:#d9d7c84a;stroke-width:1;
+  z-index:2;transition:stroke .22s;
+}
+@media (prefers-reduced-motion:reduce) {
+  .player-card:hover .banner-shade::after {animation:none}
+}
+.banner-wing {
+  width:35px;height:56px;top:360px;background:#f1ca70;z-index:3;
+  clip-path:polygon(0 0,100% 63%,100% 100%,0 37%);
+  transition:translate .22s,background-color .22s;
+}
+.banner-wing.left {left:18px}
+.banner-wing.right {right:18px;transform:scaleX(-1)}
+.player-card:hover .banner-wing {background:#1affcd;translate:-8px -8px}
+.player-card:hover .banner-wing.right {translate:8px -8px}
+.player-card:hover .banner-lines {stroke:#25ffd2ad}
+
+.fixed-stage .loadout-layout .profile-panel .player-card .player-card-inner .card-id {
+  bottom:147px!important;height:19px;background:transparent!important;color:#fed074;
+  font-size:12px;font-weight:500;z-index:5;
+}
+.fixed-stage .loadout-layout .profile-panel .player-card-inner>small {
+  bottom:136px!important;line-height:13px;height:13px;font-size:10px;background:none;
+}
+.fixed-stage .loadout-layout .weapon-column {min-width:0!important}
+.fixed-stage .loadout-layout .weapon-column-grid {grid-template-columns:minmax(0,1fr)}
+.fixed-stage .loadout-layout .profile-panel .spray-wheel {position:relative;left:-7px}
+.fixed-stage .loadout-layout .player-card .player-card-inner {background-color:transparent!important}
+
+.fixed-stage .loadout-layout .profile-panel .spray-wheel {left:-16px}
+.fixed-stage .loadout-layout .weapon-board .weapon-tile img.tile-buddy {opacity:1!important;filter:none!important}
+.share-preview-dialog .share-preview-image img {max-height:calc(100dvh - 260px);min-height:0}
+@media(max-height:400px){.share-preview-dialog .share-preview-image img {max-height:140px}}

@@ -1,3 +1,4 @@
+import { localizeMedia } from "./localize-media.mjs";
 import fs from "node:fs";
 
 const API_BASE = "https://valorant-api.com/v1";
@@ -210,8 +211,9 @@ const stats = {
 };
 
 fs.mkdirSync("app/generated", { recursive: true });
-fs.writeFileSync(OUTPUT_PATH, JSON.stringify(output));
-fs.writeFileSync(COSMETIC_OUTPUT_PATH, JSON.stringify(cosmeticOutput));
+const [loadoutJson, cosmeticJson] = await localizeMedia(output, cosmeticOutput);
+fs.writeFileSync(OUTPUT_PATH, loadoutJson);
+fs.writeFileSync(COSMETIC_OUTPUT_PATH, cosmeticJson);
 fs.writeFileSync(STATS_OUTPUT_PATH, `${JSON.stringify(stats, null, 2)}\n`);
 
 console.log(

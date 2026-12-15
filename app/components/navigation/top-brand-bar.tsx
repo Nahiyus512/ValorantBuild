@@ -3,6 +3,8 @@ type TopBrandBarProps = {
   weaponName?: string;
   onClearData: () => void;
   onShare: () => void;
+  onShuffle: () => void;
+  canUndo: boolean;
   onRank: () => void;
 };
 
@@ -12,6 +14,8 @@ export function TopBrandBar({
   onClearData,
   onShare,
   onRank,
+  onShuffle,
+  canUndo,
 }: TopBrandBarProps) {
   return (
     <header className="home-bar shared-topbar">
@@ -21,17 +25,13 @@ export function TopBrandBar({
         </button>
       )}
       {weaponName && <span className="top-weapon">{"//"} {weaponName}</span>}
-      <button className="top-rank" onClick={onRank}>排行</button>
-      <button
-        type="button"
-        className="home-mark"
-        onClick={onClearData}
-        aria-label="清空所有缓存数据"
-        title="清空数据"
-      >
-        ValorantBuild
+      <button className="top-shuffle" onClick={onShuffle} title={canUndo ? "恢复随机搭配前的皮肤" : "随机更换全部皮肤，保留挂饰和卡面"}>
+        {canUndo ? "撤销搭配" : "随机搭配"}
       </button>
+      <button className="top-rank" onClick={onRank}>排行</button>
+      <div className="home-mark">无畏契约</div>
       <button className="top-export" onClick={onShare}>分享</button>
+      <button className="collection-reset" onClick={onClearData}>清空数据</button>
     </header>
   );
 }

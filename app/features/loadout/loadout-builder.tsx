@@ -12,9 +12,10 @@ import { WeaponBoard } from "@/components/valorant/weapon-board";
 import { useFixedCanvasScale } from "@/hooks/use-fixed-canvas-scale";
 import { useShareImage } from "@/hooks/use-share-image";
 import valorantStats from "@/generated/valorant-stats.json";
-import { asDataUrl, embedCloneImages, renderElementToPng } from "@/lib/share-image";
+import { asDataUrl, embedCloneImages, renderShareImage } from "@/lib/share-image";
 import { clearAppStorage, readStorage, writeStorage } from "@/lib/storage";
-import { delay } from "@/lib/timing";
+import { skinPreview } from "@/lib/skin-preview";
+import { SkinThumbnail } from "@/components/ui/skin-thumbnail";
 import { loadCosmeticData, loadLoadoutData } from "@/lib/valorant-data";
 import type {
   CosmeticData,
@@ -29,7 +30,6 @@ import type {
 } from "@/types/valorant";
 
 const storageKey = "valorantbuild.loadout.v1";
-const minimumLoadingDurationMs = 1_000;
 const cardTabs = [["cards", "卡面"], ["titles", "称号"]] as const;
 const expressionTabs = [["sprays", "喷漆"], ["flexes", "盘盘"]] as const;
 
@@ -40,6 +40,7 @@ type StoredLoadout = {
   playerName?: string;
   playerLevel?: string;
   equipped?: Record<string, Equipped>;
+  beforeShuffle?: Record<string, Equipped>;
   selectedCardId?: string;
   selectedTitleId?: string;
   selectedSprayId?: string;
@@ -61,10 +62,25 @@ function createDefaultLoadout(data: LoadoutData): Record<string, Equipped> {
   }));
 }
 
+function SkinDetail({ preview, original }: { preview: string; original: string }) {
+  const [fullSize, setFullSize] = useState(false);
+  useEffect(() => {
+    if (preview === original) return;
+    let active = true;
+    const image = new Image();
+    image.src = original;
+    image.decode().then(() => {
+      if (active) setFullSize(true);
+    }).catch(() => { /* Keep the local preview if the full image is unavailable. */ });
+    return () => { active = false; };
+  }, [preview, original]);
+  return <img className="main-gun" src={fullSize ? original : preview} alt="" />;
+}
+
 export function LoadoutBuilder() {
   const router = useRouter();
   const canvasScale = useFixedCanvasScale();
-  const share = useShareImage("valorantbuild-loadout.png");
+  const share = useShareImage("valorantbuild-loadout.jpg");
   const gridRef = useRef<HTMLDivElement>(null);
   const storageTimerRef = useRef<number | null>(null);
 
@@ -85,6 +101,7 @@ export function LoadoutBuilder() {
   const [chromaId, setChromaId] = useState("");
   const [buddyId, setBuddyId] = useState<string | null>(null);
   const [equipped, setEquipped] = useState<Record<string, Equipped>>({});
+  const [beforeShuffle, setBeforeShuffle] = useState<Record<string, Equipped>>();
   const [filterOpen, setFilterOpen] = useState(false);
 
   const [playerName, setPlayerName] = useState("ValorantBuild");
@@ -107,13 +124,13 @@ export function LoadoutBuilder() {
     Promise.all([
       loadLoadoutData(),
       loadCosmeticData(),
-      delay(minimumLoadingDurationMs),
     ])
       .then(([loadoutData, cosmeticData]) => {
         if (!active) return;
         const stored = readStorage<StoredLoadout>(storageKey);
         setData(loadoutData);
         setCosmetics(cosmeticData);
+        setBeforeShuffle(stored?.beforeShuffle);
         setEquipped({
           ...createDefaultLoadout(loadoutData),
           ...(stored?.equipped ?? {}),
@@ -146,6 +163,7 @@ export function LoadoutBuilder() {
         playerName,
         playerLevel,
         equipped,
+        beforeShuffle,
         selectedCardId,
         selectedTitleId,
         selectedSprayId,
@@ -162,6 +180,7 @@ export function LoadoutBuilder() {
     };
   }, [
     equipped,
+    beforeShuffle,
     equippedCardId,
     equippedTitleId,
     expressionWheel,
@@ -230,6 +249,8 @@ export function LoadoutBuilder() {
   const selectedSpray = cosmetics?.sprays.find(item => item.id === selectedSprayId);
   const selectedFlex = cosmetics?.flexes.find(item => item.id === selectedFlexId);
   const equippedCard = cosmetics?.cards.find(item => item.id === equippedCardId);
+  const cardArt = equippedCard?.icon ?? "/standard/card.png";
+  const levelBorder = Math.min(480, Math.max(1, Math.floor(Number(playerLevel) / 20) * 20));
   const equippedTitle = cosmetics?.titles.find(item => item.id === equippedTitleId);
   const cosmeticItems = useMemo(() => {
     if (!cosmetics) return [];
@@ -261,8 +282,33 @@ export function LoadoutBuilder() {
     setChromaId(skin.chromas[0]?.id);
   }
 
+  function shuffleLoadout() {
+    if (!data) return;
+    if (beforeShuffle) {
+      setEquipped({ ...createDefaultLoadout(data), ...beforeShuffle });
+      setBeforeShuffle(undefined);
+    } else {
+      setBeforeShuffle(equipped);
+      const next = { ...equipped };
+      for (const weapon of data.weapons) {
+        const pool = weapon.skins.filter(skin =>
+          skin.id !== weapon.defaultSkinId && skin.id !== equipped[weapon.id]?.skinId && skin.chromas.length
+        );
+        if (!pool.length) continue;
+        const skin = pool[Math.floor(Math.random() * pool.length)];
+        next[weapon.id] = {
+          skinId: skin.id, chromaId: skin.chromas[0].id,
+          buddyId: equipped[weapon.id]?.buddyId ?? null,
+        };
+      }
+      setEquipped(next);
+    }
+    setView("home");
+  }
+
   function toggleWeaponEquip() {
     if (!weapon || !selectedSkin || !selectedChroma) return;
+    setBeforeShuffle(undefined);
     if (selectionIsEquipped) {
       const defaultSkin = weapon.skins.find(item => item.id === weapon.defaultSkinId)
         ?? weapon.skins.at(-1)!;
@@ -290,9 +336,7 @@ export function LoadoutBuilder() {
     const loadout = equipped[nextWeapon.id];
     const skin = nextWeapon.skins.find(item => item.id === loadout?.skinId)
       ?? nextWeapon.skins.at(-1)!;
-    return skin.chromas.find(item => item.id === loadout?.chromaId)?.render
-      ?? skin.chromas[0]?.render
-      ?? nextWeapon.icon;
+    return skinPreview(skin, skin.chromas.find(item => item.id === loadout?.chromaId));
   }
 
   function toggleQuality(quality: string) {
@@ -421,15 +465,15 @@ export function LoadoutBuilder() {
     }
     clone.style.setProperty("--canvas-scale", "1");
     clone.style.cssText += ";transform:none;position:relative;left:0;top:0;width:1920px;height:1022px;overflow:hidden;background-color:#061521;color:#edf3f1;font-family:\"Noto Sans SC\",\"Microsoft YaHei\",sans-serif;font-weight:900";
-    await embedCloneImages(stage, clone);
-    const card = clone.querySelector<HTMLElement>(".player-card");
-    if (card && equippedCard) {
-      card.style.setProperty("--card-art", `url(${await asDataUrl(equippedCard.icon)})`);
-    }
     try {
-      share.showBlob(await renderElementToPng(clone, 1920, 1022));
-    } catch {
-      window.alert("图片生成失败，请重试");
+      await embedCloneImages(clone);
+      const card = clone.querySelector<HTMLElement>(".player-card");
+      if (card) {
+        card.style.setProperty("--card-art", `url(${await asDataUrl(cardArt)})`);
+      }
+      share.showBlob(await renderShareImage(clone, 1920, 1022));
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : "图片生成失败，请重试");
     } finally {
       share.setGenerating(false);
     }
@@ -475,6 +519,8 @@ export function LoadoutBuilder() {
         <TopBrandBar
           onClearData={() => setResetConfirmation("initial")}
           onShare={shareHome}
+          onShuffle={shuffleLoadout}
+          canUndo={!!beforeShuffle}
           onRank={() => router.push("/ranking")}
         />
         <section className="loadout-layout">
@@ -495,16 +541,15 @@ export function LoadoutBuilder() {
                 if ((event.target as HTMLElement).tagName !== "INPUT") openCosmetics("card");
               }}
               onKeyDown={event => {
-                if (event.key === "Enter" || event.key === " ") {
+                if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
                   event.preventDefault();
                   openCosmetics("card");
                 }
               }}
-              style={equippedCard
-                ? { "--card-art": `url(${equippedCard.icon})` } as React.CSSProperties
-                : undefined}
+              style={{ "--card-art": `url(${cardArt})` } as React.CSSProperties}
             >
               <div className="card-energy">
+                <img src={`/levels/${levelBorder}.png`} alt="" />
                 <input
                   aria-label="玩家等级"
                   value={playerLevel}
@@ -512,8 +557,14 @@ export function LoadoutBuilder() {
                   onChange={event => setPlayerLevel(event.target.value.replace(/\D/g, ""))}
                 />
               </div>
+              <div className="banner-art" aria-hidden="true" />
               <div className="player-card-inner">
-                {!equippedCard && <div className="v-shape">V</div>}
+                <div className="banner-shade" aria-hidden="true" />
+                <svg className="banner-lines" viewBox="0 0 276 640" aria-hidden="true">
+                  <path d="M0.5 8V467L138 605L275.5 467V8" />
+                  <path d="M8 8V503L138 633L268 503V8" />
+                </svg>
+                <i className="banner-wing left" /><i className="banner-wing right" />
                 <input
                   className="card-id"
                   aria-label="玩家 ID"
@@ -583,6 +634,8 @@ export function LoadoutBuilder() {
           weaponName={isCardView ? "玩家卡面" : "个性表达"}
           onClearData={() => setResetConfirmation("initial")}
           onShare={shareHome}
+          onShuffle={shuffleLoadout}
+          canUndo={!!beforeShuffle}
           onRank={() => router.push("/ranking")}
         />
         <nav className="selector-subnav">
@@ -627,7 +680,7 @@ export function LoadoutBuilder() {
                   onClick={() => selectCosmeticItem(item.id)}
                 >
                   {"icon" in item && typeof item.icon === "string" && (
-                    <img src={item.icon} alt="" />
+                    <img loading="lazy" decoding="async" src={item.icon} alt="" />
                   )}
                   <strong>{item.name}</strong>
                 </button>
@@ -729,6 +782,8 @@ export function LoadoutBuilder() {
         weaponName={weapon?.name}
         onClearData={() => setResetConfirmation("initial")}
         onShare={shareHome}
+        onShuffle={shuffleLoadout}
+        canUndo={!!beforeShuffle}
         onRank={() => router.push("/ranking")}
       />
       <nav className="selector-subnav">
@@ -790,7 +845,7 @@ export function LoadoutBuilder() {
                 onClick={() => chooseSkin(skin)}
                 style={{ "--rarity": skin.rarityColor } as React.CSSProperties}
               >
-                <img src={skin.chromas[0]?.render ?? skin.icon} alt="" />
+                <SkinThumbnail src={skinPreview(skin)} alt="" />
                 <strong>{skin.name.replace(` ${weapon?.name}`, "")}</strong>
               </button>
             )) : (
@@ -808,7 +863,7 @@ export function LoadoutBuilder() {
                     className={buddyId === buddy.id ? "selected" : ""}
                     onClick={() => setBuddyId(buddy.id)}
                   >
-                    <img src={buddy.icon} alt="" /><strong>{buddy.name}</strong>
+                    <img loading="lazy" decoding="async" src={buddy.icon} alt="" /><strong>{buddy.name}</strong>
                   </button>
                 ))}
               </>
@@ -831,7 +886,9 @@ export function LoadoutBuilder() {
             <h1>{selectedSkin?.name ?? weapon?.name}</h1>
           </div>
           <div className="gun-stage">
-            <img className="main-gun" src={selectedChroma?.render ?? weapon?.icon} alt="" />
+            {selectedSkin && selectedChroma ? (
+              <SkinDetail key={selectedChroma.id} preview={skinPreview(selectedSkin, selectedChroma)} original={selectedChroma.render} />
+            ) : <img className="main-gun" src={weapon?.icon} alt="" />}
             {selectedBuddy && (
               <img className="gun-buddy" src={selectedBuddy.icon} alt={selectedBuddy.name} />
             )}

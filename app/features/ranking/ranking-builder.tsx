@@ -9,15 +9,15 @@ import { SkinFilterDialog } from "@/components/ui/skin-filter-dialog";
 import { WeaponBoard } from "@/components/valorant/weapon-board";
 import { useFixedCanvasScale } from "@/hooks/use-fixed-canvas-scale";
 import { useShareImage } from "@/hooks/use-share-image";
-import { embedCloneImages, renderElementToPng } from "@/lib/share-image";
+import { embedCloneImages, renderShareImage } from "@/lib/share-image";
 import { readStorage, writeStorage } from "@/lib/storage";
-import { delay } from "@/lib/timing";
+import { skinPreview } from "@/lib/skin-preview";
+import { SkinThumbnail } from "@/components/ui/skin-thumbnail";
 import { loadLoadoutData } from "@/lib/valorant-data";
 import type { LoadoutData, SkinSort, Weapon } from "@/types/valorant";
 
 const rankingStorageKey = "valorantbuild.ranking.v1";
 const tierLabelStorageKey = "valorantbuild.ranking.labels.v1";
-const minimumLoadingDurationMs = 1_000;
 const initialScroll = { top: 0, height: 80, visible: false };
 const rankingTiers = [
   { id: "s", label: "夯", color: "#ff4655" },
@@ -26,6 +26,23 @@ const rankingTiers = [
   { id: "c", label: "NPC", color: "#d8c8aa" },
   { id: "d", label: "拉完了", color: "#f3f1eb" },
 ] as const;
+
+// Each tier starts with two half-height units. Empty tiers lend one, bottom first.
+function layoutTiers(counts: number[], columns: number) {
+  const rows = counts.map(count => Math.max(1, Math.ceil(count / columns)));
+  const units = rows.map(n => Math.max(2, n));
+  let needed = units.reduce((sum, n) => sum + n - 2, 0);
+  for (let i = counts.length - 1; i >= 0 && needed; i--) {
+    if (counts[i] === 0) {
+      units[i]--;
+      needed--;
+    }
+  }
+  return rows.map((n, i) => ({
+    flexBasis: units[i] * 10 + "%",
+    gridTemplateRows: "repeat(" + n + ", minmax(0, 1fr))",
+  }));
+}
 
 type TierData = Record<string, Array<{ skinId: string; chromaId: string }>>;
 type ScrollIndicator = { top: number; height: number; visible: boolean };
@@ -68,7 +85,7 @@ function calculateScrollIndicator(element: HTMLElement | null): ScrollIndicator 
 export function RankingBuilder() {
   const router = useRouter();
   const canvasScale = useFixedCanvasScale();
-  const share = useShareImage("ValorantBuild-Ranking.png");
+  const share = useShareImage("ValorantBuild-Ranking.jpg");
   const dragData = useRef<{
     skinId: string;
     chromaId: string;
@@ -92,17 +109,13 @@ export function RankingBuilder() {
   const [draggingSkinId, setDraggingSkinId] = useState<string | null>(null);
   const [hoveredTooltip, setHoveredTooltip] = useState<SkinTooltip | null>(null);
   const [poolCollapsed, setPoolCollapsed] = useState(false);
-  const [rankingBoardHeight, setRankingBoardHeight] = useState(626);
   const [tierScroll, setTierScroll] = useState<ScrollIndicator>(initialScroll);
   const [poolScroll, setPoolScroll] = useState<ScrollIndicator>(initialScroll);
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      loadLoadoutData(),
-      delay(minimumLoadingDurationMs),
-    ])
-      .then(([loadoutData]) => {
+    loadLoadoutData()
+      .then((loadoutData) => {
         if (!active) return;
         setData(loadoutData);
         setTierData(readStorage<TierData>(rankingStorageKey) ?? {});
@@ -174,14 +187,6 @@ export function RankingBuilder() {
     const frame = window.requestAnimationFrame(() => {
       setTierScroll(calculateScrollIndicator(tierListRef.current));
       setPoolScroll(calculateScrollIndicator(poolGridRef.current));
-      const list = tierListRef.current;
-      if (list) {
-        const rows = Array.from(list.querySelectorAll<HTMLElement>(".ranking-tier"));
-        const topPadding = parseFloat(getComputedStyle(list).paddingTop);
-        setRankingBoardHeight(
-          Math.ceil(rows.reduce((height, row) => height + row.offsetHeight, topPadding)),
-        );
-      }
     });
     return () => window.cancelAnimationFrame(frame);
   }, [poolCollapsed, poolSkins.length, selectedWeaponId, tierData]);
@@ -405,11 +410,11 @@ export function RankingBuilder() {
       backgroundClone.style.zIndex = "0";
       root.prepend(backgroundClone);
     }
-    await embedCloneImages(tierList, listClone);
     try {
-      share.showBlob(await renderElementToPng(root, 1920, exportHeight));
-    } catch {
-      window.alert("图片生成失败，请重试");
+      await embedCloneImages(listClone);
+      share.showBlob(await renderShareImage(root, 1920, exportHeight));
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : "图片生成失败，请重试");
     } finally {
       share.setGenerating(false);
     }
@@ -438,6 +443,11 @@ export function RankingBuilder() {
     );
   }
 
+  const groups = rankingTiers.map(tier =>
+    (tierData[tier.id] ?? []).filter(entry => skinsById.has(entry.skinId))
+  );
+  const layout = layoutTiers(groups.map(group => group.length), poolCollapsed ? 9 : 6);
+
   return (
     <GameCanvas scale={canvasScale}>
       <header className="ranking-topbar">
@@ -456,12 +466,12 @@ export function RankingBuilder() {
             ref={tierListRef}
             onScroll={event => updateTierScroll(event.currentTarget)}
           >
-            {rankingTiers.map(tier => {
-              const entries = (tierData[tier.id] || [])
-                .filter(entry => skinsById.has(entry.skinId));
+            {rankingTiers.map((tier, index) => {
+              const entries = groups[index];
               return (
                 <div
                   key={tier.id}
+                  style={{ flexBasis: layout[index].flexBasis }}
                   className={`ranking-tier${dropTarget?.tierId === tier.id ? " drag-over" : ""}`}
                   onDragLeave={event => handleTierDragLeave(event, tier.id)}
                 >
@@ -486,6 +496,7 @@ export function RankingBuilder() {
                   </div>
                   <div
                     className="tier-items"
+                    style={{ gridTemplateRows: layout[index].gridTemplateRows }}
                     onDragOver={event =>
                       handleTierItemsDragOver(event, tier.id, entries.length)
                     }
@@ -542,7 +553,7 @@ export function RankingBuilder() {
                           {markerAfter && (
                             <span className="ranking-drop-marker after" aria-hidden="true" />
                           )}
-                          <img src={chroma?.render ?? skin.icon} alt={skin.name} />
+                          <img src={skinPreview(skin, chroma)} alt={skin.name} />
                         </div>
                       );
                     })}
@@ -565,7 +576,6 @@ export function RankingBuilder() {
 
         <div
           className={`ranking-pool${poolCollapsed ? " collapsed" : ""}`}
-          style={{ height: rankingBoardHeight + 16 }}
           onDragOver={allowDrop}
           onDrop={event => handleDrop(event, "pool")}
         >
@@ -624,7 +634,7 @@ export function RankingBuilder() {
                   }
                   onMouseLeave={() => setHoveredTooltip(null)}
                 >
-                  <img src={skin.chromas[0]?.render ?? skin.icon} alt={skin.name} />
+                  <SkinThumbnail src={skinPreview(skin)} alt={skin.name} />
                 </div>
               ))}
               {poolSkins.length === 0 && (

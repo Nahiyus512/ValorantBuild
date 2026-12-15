@@ -35,6 +35,9 @@ export function WeaponBoard({
             ))}
             {column.items.map(([name, row]) => {
               const weapon = weaponsByName.get(name)!;
+              const skin = weapon.skins.find(item => item.id === equipped?.[weapon.id]?.skinId);
+              const custom = skin && skin.id !== weapon.defaultSkinId;
+              const image = custom ? getWeaponImage(weapon) : "/standard/" + weapon.id + ".webp";
               const buddyId = equipped?.[weapon.id]?.buddyId;
               const buddy = weapon.category === "Melee"
                 ? undefined
@@ -46,9 +49,17 @@ export function WeaponBoard({
                   key={weapon.id}
                   onClick={() => onSelect(weapon)}
                 >
-                  <img src={getWeaponImage(weapon)} alt={weapon.name} />
+                  <img key={image} src={image} alt={weapon.name} decoding="async"
+                    onError={event => {
+                      const img = event.currentTarget;
+                      if (img.dataset.retry) return;
+                      img.dataset.retry = "true";
+                      img.src = custom ? skin.icon : getWeaponImage(weapon);
+                    }}
+                  />
                   {buddy && <img className="tile-buddy" src={buddy.icon} alt="" />}
-                  {equipped && <span>{weapon.name}</span>}
+                  <span>{weapon.name}</span>
+                  {equipped && <i className="tile-pattern" aria-hidden="true" />}
                 </button>
               );
             })}
